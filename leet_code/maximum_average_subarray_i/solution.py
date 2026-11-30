@@ -15,7 +15,15 @@ class Solution(object):
         :rtype: float
         """
         
+        suma_actual = sum(nums[:k])
+        suma_maxima = suma_actual
         
-        
+        for i in range(k, len(nums)):
+            suma_actual = suma_actual + nums[i] - nums [i - k]
+            
+            if suma_actual > suma_maxima:
+                suma_maxima = suma_actual    
+            
+        return float(suma_maxima) / k
         
         
