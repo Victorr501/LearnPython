@@ -44,3 +44,117 @@ def _pedir_variables_manual(num_vars: int)-> list[str]:
             continue
         return [v.upper() for v in vars_lista]
     
+def _pedir_lista_indices(mensaje: str, max_indice: int, prohidos: set[int] | None = None) -> list[int]:
+    """Solicita una lista de índices decimales (minterms o don't cares) validando rango y duplicados."""
+    prohidos = prohidos or set()
+    while True:
+        entrada = input(mensaje).strip()
+        if not entrada:
+            return []
+
+        partes = entrada.replace(",", " ").split()
+        try:
+            indices = [int(x) for x in partes]
+        except ValueError:
+            print(" Todos los valores deben ser número enteros (ej: 0, 2, 5, 7).")
+            continue
+        
+        if any(idx < 0 or idx > max_indice for idx in indices):
+            print(f" Todos los índices deben estar entre 0 y {max_indice}.")
+            continue
+        
+        solapados = set(indices) & prohidos
+        if solapados:
+            print(f" Los índices {sorted(solapados)} ya fueron introducidos como minterms.")
+            continue
+        
+        return sorted(set(indices))
+    
+def _normalizar_expresion(expersion_raw: str)-> tuple[bool, str, list[str], str]:
+    """
+    Valida y traduce una expresión booleana de usuario a sintexis evaluable en Python.
+    Soporta:
+        - AND: *, &, ·
+        - OR: + , |
+        - NOT: ~, !, ¬
+    Devuelve: (es_valida, mensaje_error, lista_variables_ordenadas, expresion_python)
+    """
+    expr = expersion_raw.strip().upper()
+    if not expr:
+        return False, "La expresión no puede estar vacía.", [], ""
+    
+    if not re.fullmatch(r"[A-Z01\s\+\|\*\·\&\~\!\¬\(\)]+", expr):
+        return False, "Caracteres no válidos. Usa letras (A-Z), paréntesis y operadores (+, *, ~).", [], ""
+    
+    variables = sorted(set(re.findall(r"[A-Z]", expr)))
+    if not variables:
+        return False, "Debes incluir al menos una variable (ej: A, B, X).", [], ""
+    if len(variables) > 8:
+        return False, "Máximo 8 variables soportadas por rendimineto de tabla de verdad.", [], ""
+    
+    expr_py = expr
+    expr_py = expr_py.replace("+", " or ").replace("|", " or ")
+    expr_py = expr_py.replace("*", " and ").replace("&", " and ").replace("·", " and ")
+    expr_py = expr_py.replace("~", " not ").replace("!", " not ").replace("¬", " not ")
+    expr_py = re.sub(r"\s+", " ", expr_py).strip()
+    
+    entorno_prueba = {var: False for var in variables}
+    try:
+        restultado = eval(expr_py, {"__builtins__": None}, entorno_prueba)
+        if not isinstance(restultado, (bool, int)):
+            return False, "La expresión no evalúa a un valor lógico válido.", [], ""
+    except SyntaxError:
+        return False, "Error de sintaxis en la expresión (revisa parénteis o operadores seguidos).", [], ""
+    except Exception as exc:
+        return False, f"Error al interpretar la expresión: {exc}.", [], ""
+    
+    return True, "OK", variables, expr_py
+
+def _pedir_expresion() -> dict[str, Any]:
+    """Solicita y valida una expresión booleana por consola."""
+    print("\nOperadores soportados: AND (*, &), OR (+, |), NOT (~, !), parénteis ()")
+    print("Ejemplo: A*P + A*M*~T + A*M*P + A*M*T*~P")
+    while True:
+        raw = input("\nF = ").strip()
+        valida, msg, variables, expr_py = _normalizar_expresion(raw)
+        if valida:
+            return{
+                "modo": "expresion",
+                "variables": variables,
+                "expresion_original": raw,
+                "expresion_python": expr_py,
+                "minterms": None,
+                "dont_cares": [],
+            }
+        print(f"{msg}")
+        
+def _pedir_minterms_y_dc() -> dict[str, Any]:
+    """Solicita número de variables, nombres, minterms y condiciones Don't Care."""
+    num_vars = _pedir_enetero_rango("\nNúmero de variables (2 a 8): ", 2, 8)
+    varibles = _pedir_variables_manual(num_vars)
+    max_indice = (2**num_vars) - 1
+    
+    print(f"\nRango válido de términos decimales: 0 a {max_indice}")
+    minterms = _pedir_lista_indices("Introduce los minterms (Σm) separados por comas o espacios: ", max_indice)
+    dont_cares = _pedir_lista_indices(
+        "Introduce los Don't Care (d) [ENTER si no hay]: ",
+        max_indice,
+        prohidos=set(minterms),
+    )
+    
+    return{
+        "modo": "minterms",
+        "varibales": varibles,
+        "expresion_original": None,
+        "expresion_python": None,
+        "minterms": minterms,
+        "dont_cares": dont_cares,
+    }
+    
+def pedir_problema_booleano() -> dict[str, Any]:
+    """Punto de entrada de la CLI: recoge y valida un problema de Álgebra de Boole."""
+    print("\n=== CONFIGURACIÓN DEL CIRCUTIO COMBINACIONAL ===")
+    modo = _pedir_modo_entrada()
+    if modo == "1":
+        return _pedir_expresion()
+    return _pedir_minterms_y_dc()
