@@ -1,10 +1,10 @@
-# 🐍 LearnPython - Laboratorio & Launcher Hub
+# LearnPython - Laboratorio & Launcher Hub
 
 Repositorio personal de prácticas, algoritmos y proyectos de ingeniería desarrollados en Python. Incluye un **lanzador interactivo por terminal (`main.py`)** que unifica todo el espacio de trabajo y permite ejecutar cualquier proyecto o script de forma aislada desde un único menú.
 
 ---
 
-## 📂 Estructura del Repositorio
+## Estructura del Repositorio
 
 ```text
 LearnPython/
@@ -28,7 +28,7 @@ LearnPython/
 
 ---
 
-## 🚀 Cómo funciona el Lanzador (`main.py`)
+## Cómo funciona el Lanzador (`main.py`)
 
 El archivo `main.py` en la raíz actúa como un **centro de control en bucle infinito** hasta que decidas salir:
 
@@ -40,7 +40,7 @@ El archivo `main.py` en la raíz actúa como un **centro de control en bucle inf
 
 ---
 
-## 🛠️ Instalación y Uso
+## Instalación y Uso
 
 1. **Clonar el repositorio:**
    ```bash
@@ -67,7 +67,7 @@ El archivo `main.py` en la raíz actúa como un **centro de control en bucle inf
 
 ---
 
-## ⌨️ Control de Ejecución y Atajos de Cierre
+## Control de Ejecución y Atajos de Cierre
 
 | Acción | macOS | Windows |
 | :--- | :--- | :--- |
@@ -78,7 +78,7 @@ El archivo `main.py` en la raíz actúa como un **centro de control en bucle inf
 
 ---
 
-## ➕ Cómo añadir contenido nuevo
+## Cómo añadir contenido nuevo
 
 * **Nuevo proyecto universitario o ejercicio de LeetCode:** Crea una subcarpeta dentro de `proyectos_pequeños_universidad/` (opción **1**) o `leet_code/` (opción **2**) con su propio `main.py` (y su carpeta `src/` con `__init__.py` si usa varios módulos). Aparecerá automáticamente en su menú correspondiente.
 * **Nuevo apunte o prueba rápida:** Guarda cualquier archivo `.py` directamente dentro de `aprender/` (opción **3**).4
