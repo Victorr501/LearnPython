@@ -2,18 +2,19 @@ import re
 from typing import Any
 
 def _pedir_modo_entrada() -> str:
-    """Solicita si el usuario quiere introducir una expresión lógica o minterms"""
-    print("\n¿Cómo quieres definir la función booleana?")
-    print(" 1. Por expresión lógica (ej: A*P + A*M*)~T)")
-    print(" 2. Pro lista de minterms / Don't Care (ej: 10, 11, 12, 13, 14, 15)")
+    """Solicita la operación a realizar."""
+    print("\n¿Qué quieres hacer hoy?")
+    print("  1. Minimizar circuito por expresión lógica (ej: A*P + A*M*~T)")
+    print("  2. Minimizar circuito por minterms / Don't Care (ej: 10, 11, 12, 13, 14, 15)")
+    print("  3. Demostrar identidad F = G por Inducción Perfecta")
+    print("  4. Obtener expresión dual (Principio de Dualidad)")
     while True:
-        opcion = input("Seleciona una opción (1 / 2): ").strip()
-        if opcion in ("1", "2"):
+        opcion = input("Selecciona una opción (1 / 2 / 3 / 4): ").strip()
+        if opcion in ("1", "2", "3", "4"):
             return opcion
-        print(" Opción no válida. Escribe '1' o '2'.")
+        print(" Opción no válida. Escribe '1', '2', '3' o '4'.")
 
 def _pedir_enetero_rango(mensaje: str, minimo: int, maximo: int)-> int:
-    """Solicita un entero dentro de un rango cerrado [minimo, maximo]"""
     while True:
         try:
             valor = int(input(mensaje).strip())
@@ -131,9 +132,9 @@ def _pedir_expresion() -> dict[str, Any]:
 def _pedir_minterms_y_dc() -> dict[str, Any]:
     """Solicita número de variables, nombres, minterms y condiciones Don't Care."""
     num_vars = _pedir_enetero_rango("\nNúmero de variables (2 a 8): ", 2, 8)
-    varibles = _pedir_variables_manual(num_vars)
+    variables = _pedir_variables_manual(num_vars)
     max_indice = (2**num_vars) - 1
-    
+
     print(f"\nRango válido de términos decimales: 0 a {max_indice}")
     minterms = _pedir_lista_indices("Introduce los minterms (Σm) separados por comas o espacios: ", max_indice)
     dont_cares = _pedir_lista_indices(
@@ -141,20 +142,74 @@ def _pedir_minterms_y_dc() -> dict[str, Any]:
         max_indice,
         prohidos=set(minterms),
     )
-    
-    return{
+
+    return {
         "modo": "minterms",
-        "varibales": varibles,
+        "variables": variables,
         "expresion_original": None,
         "expresion_python": None,
         "minterms": minterms,
         "dont_cares": dont_cares,
     }
+
+def _pedir_induccion_perfecta() -> dict[str, Any]:
+    """Solicita dos expresiones booleanas F y G para comprobar si F = G."""
+    print("\n--- DEMOSTRACIÓN POR INDUCCIÓN PERFECTA (F = G) ---")
+    print("Operadores soportados: AND (*, &), OR (+, |), NOT (~, !, ¬), paréntesis ()")
+
+    while True:
+        raw_f = input("\nF = ").strip()
+        val_f, msg_f, vars_f, py_f = _normalizar_expresion(raw_f)
+        if val_f:
+            break
+        print(f" {msg_f}")
+
+    while True:
+        raw_g = input("G = ").strip()
+        val_g, msg_g, vars_g, py_g = _normalizar_expresion(raw_g)
+        if not val_g:
+            print(f" {msg_g}")
+            continue
+        variables_unidas = sorted(set(vars_f) | set(vars_g))
+        if len(variables_unidas) > 8:
+            print(" Entre F y G superan el máximo de 8 variables.")
+            continue
+        return {
+            "modo": "induccion",
+            "variables": variables_unidas,
+            "f_original": raw_f,
+            "g_original": raw_g,
+            "f_python": py_f,
+            "g_python": py_g,
+        }
+
+
+def _pedir_dualidad() -> dict[str, Any]:
+    """Solicita una expresión booleana para calcular su dual."""
+    print("\n--- PRINCIPIO DE DUALIDAD ---")
+    print("Ejemplo: X*(Y + Z)  -->  X+(Y · Z)")
+    while True:
+        raw = input("\nExpresión F = ").strip()
+        valida, msg, variables, _ = _normalizar_expresion(raw)
+        if valida:
+            return {
+                "modo": "dualidad",
+                "variables": variables,
+                "expresion_original": raw,
+            }
+        print(f" {msg}")
     
+    
+
+
 def pedir_problema_booleano() -> dict[str, Any]:
     """Punto de entrada de la CLI: recoge y valida un problema de Álgebra de Boole."""
-    print("\n=== CONFIGURACIÓN DEL CIRCUTIO COMBINACIONAL ===")
+    print("\n=== CONFIGURACIÓN DEL CIRCUITO COMBINACIONAL ===")
     modo = _pedir_modo_entrada()
     if modo == "1":
         return _pedir_expresion()
-    return _pedir_minterms_y_dc()
+    if modo == "2":
+        return _pedir_minterms_y_dc()
+    if modo == "3":
+        return _pedir_induccion_perfecta()
+    return _pedir_dualidad()
